@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 
-export default function CareersForm() {
+export default function Careers() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
   const [resume, setResume] = useState(null);
+
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  // ✅ helper OUTSIDE handleSubmit
+  // 🔹 Convert file to Base64
   const fileToBase64 = (file) =>
     new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -17,17 +19,19 @@ export default function CareersForm() {
       reader.onerror = reject;
     });
 
+  // 🔹 Submit handler
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (!firstName || !lastName || !resume) {
+    // Basic validation
+    if (!firstName || !lastName || !email || !resume) {
       setError("All fields are required");
       return;
     }
 
     if (resume.size > 5 * 1024 * 1024) {
-      setError("File must be under 5MB");
+      setError("Resume must be under 5MB");
       return;
     }
 
@@ -36,20 +40,20 @@ export default function CareersForm() {
     try {
       const base64File = await fileToBase64(resume);
 
-     const response = await fetch(
-  "https://script.google.com/macros/s/AKfycbwB6o8vSmctamf_X3jD2a5yw9UeoMakPYyrLtzpMCZqMqBEmZjD0f2XYbvbwiXk1yBouA/exec",
-  {
-    method: "POST",
-    body: JSON.stringify({
-      firstName,
-      lastName,
-      file: base64File,
-      fileName: resume.name,
-      mimeType: resume.type,
-    }),
-  }
-);
-
+      const response = await fetch(
+        "https://script.google.com/macros/s/AKfycbyUaQKc2737mZ9MOHR_zT5ypgQk6IR6WDRVEfMqlNS3Hfjs9WKp4Fyoo6gcFK5u2fNT/exec",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            firstName,
+            lastName,
+            email,
+            file: base64File,
+            fileName: resume.name,
+            mimeType: resume.type,
+          }),
+        }
+      );
 
       const result = await response.json();
 
@@ -66,23 +70,25 @@ export default function CareersForm() {
     }
   };
 
+  // 🔹 Success UI
   if (success) {
     return (
-      <div className="max-w-md mx-auto mt-10 p-6 bg-green-100 rounded">
+      <div className="max-w-md mx-auto mt-12 p-6 bg-green-100 rounded text-center">
         <h2 className="text-xl font-semibold text-green-700">
           Application Submitted Successfully
         </h2>
         <p className="mt-2 text-green-600">
-          We will contact you if shortlisted.
+          A confirmation email has been sent to you.
         </p>
       </div>
     );
   }
 
+  // 🔹 Form UI
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-md mx-auto mt-10 p-6 bg-white shadow rounded space-y-4"
+      className="max-w-md mx-auto mt-12 p-6 bg-white shadow rounded space-y-4"
     >
       <h2 className="text-xl font-semibold">Careers Form</h2>
 
@@ -102,6 +108,14 @@ export default function CareersForm() {
         className="w-full border p-2 rounded"
         value={lastName}
         onChange={(e) => setLastName(e.target.value)}
+      />
+
+      <input
+        type="email"
+        placeholder="Email"
+        className="w-full border p-2 rounded"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
       />
 
       <input

@@ -16,7 +16,7 @@ import AppRouter from './AppRouter'
 // import IamLandingWithBackground from './assets/Dotted'
 // import {OrbitalBackground } from './assets/Lock'
 import WillWingCareers from './Test'
-
+import GlobePreview from './Test'
 
 
 
@@ -41,6 +41,7 @@ const App = () => {
     returnDuration={1.5}
   />
 </div> */}
+{/* <GlobePreview/> */}
       
        {/* <IgaPage/>   */}
       {/* <Careers/> */}
